@@ -1,0 +1,91 @@
+<!-- Launch Radar: the board, a detail view per protocol, and the live-token set apart. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar: pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">Token launch radar &middot; model radar-2</p>
+    <h1>Launch Radar</h1>
+    <p class="lede">Which protocol without a token yet is worth farming next &mdash; and what to do about it.
+      Every row is a protocol that records no token, ranked by what its launch would be worth if its
+      record stayed as it is. A protocol that records no token may still have one its record does not
+      carry: this board says what the record shows, never more.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="detail-panel" hidden></section>
+  <section class="panel" id="board-panel">
+    <div class="controls" id="controls">
+      <label>Search <input id="q" type="search" placeholder="Name or slug" autocomplete="off"></label>
+      <label>Category <select id="cat"><option value="">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+      <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+      <label>Sort by
+        <select id="sort">
+          <option value="value">Implied value</option>
+          <option value="tvl">TVL</option>
+          <option value="growth">7-day change</option>
+          <option value="age">Age (oldest first)</option>
+          <option value="name">Name A&ndash;Z</option>
+        </select>
+      </label>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="table-wrap">
+      <table id="board">
+        <thead><tr>
+          <th data-sort="rank">#</th><th data-sort="name">Protocol</th><th data-sort="category">Category</th>
+          <th data-sort="chains">Chains</th><th data-sort="tvl">TVL</th><th data-sort="growth">7d</th>
+          <th data-sort="age">Age</th><th data-sort="value">Implied value</th><th>Status</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a row to open its detail view: the model's four factors and its seven farm steps.</p>
+  </section>
+  <section class="panel" id="live-panel">
+    <h2>Already trading</h2>
+    <p>These protocols already record a token, so the board shows the market&rsquo;s own value for them
+      instead of a model&rsquo;s. They are kept apart from the ranked board on purpose: a launch radar
+      must not mix what already trades with what is still to come.</p>
+    <div class="table-wrap">
+      <table id="live">
+        <thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>7d</th></tr></thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel" id="method">
+    <h2>How the value is worked out</h2>
+    <p class="formula">implied value = TVL &times; market multiple &times; growth factor &times; maturity factor &times; breadth factor</p>
+    <ul>
+      <li><strong>Market multiple.</strong> The median market-cap-to-TVL ratio of the snapshot&rsquo;s own
+        live-token protocols, clamped to 0.08&ndash;1.50. On this snapshot it is <strong id="mult"></strong>:
+        a dollar of TVL is priced at the market&rsquo;s own going rate, read off the same data, not fixed by hand.</li>
+      <li><strong>Growth factor.</strong> The protocol&rsquo;s seven-day TVL change, clamped to &minus;50%&hellip;+150%,
+        weighted 0.6: 1 + (change &divide; 100) &times; 0.6. Growth lifts a launch; a falling TVL cuts it.</li>
+      <li><strong>Maturity factor.</strong> 0.7 + (age in days, capped at 1,460) &divide; 1,460 &times; 0.3.
+        A protocol that has run longer with no token has more pent-up value; an unknown listing date counts as 365 days.</li>
+      <li><strong>Breadth factor.</strong> 1 + 0.03 per extra chain beyond the first, up to four: a launch
+        that reaches more chains reaches more holders.</li>
+    </ul>
+    <p>No name is ever special-cased. The same four factors score every row, and each row&rsquo;s detail
+      view prints its own four factors so the arithmetic can be checked. Data: the sealed snapshot of
+      14 November 2026, fetched once from the public DefiLlama protocols feed. This board is the
+      entry&rsquo;s own claim about what a launch would be worth; it does not predict whether or when a
+      token is issued.</p>
+  </section>
+</main>
+<footer><p>Launch Radar &middot; model radar-2 &middot; snapshot <span id="asof"></span> &middot; 240 ranked rows, 40 on the watchlist.</p></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
